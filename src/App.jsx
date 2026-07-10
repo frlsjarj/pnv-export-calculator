@@ -1,0 +1,25 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { AppProvider } from './context/AppContext'
+import DashboardPage from './pages/DashboardPage'
+import CalculatorPage from './pages/CalculatorPage'
+import FreightPage from './pages/FreightPage'
+import ProposalPage from './pages/ProposalPage'
+import QuoteHistoryPage from './pages/QuoteHistoryPage'
+import SettingsPage from './pages/SettingsPage'
+
+export default function App() {
+  return (
+    <AppProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/calculator" element={<CalculatorPage />} />
+          <Route path="/freight" element={<FreightPage />} />
+          <Route path="/proposal/:id?" element={<ProposalPage />} />
+          <Route path="/history" element={<QuoteHistoryPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Routes>
+      </BrowserRouter>
+    </AppProvider>
+  )
+}
