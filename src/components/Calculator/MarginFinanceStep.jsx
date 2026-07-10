@@ -8,12 +8,9 @@ export default function MarginFinanceStep({ data, onChange, errors }) {
   const basePriceWithGST = calcWithGST(basePrice, data.gstPercent || 0)
   const procurement = calcProcurementCost(basePriceWithGST, data.quantityKg || 0)
   const totalCharges = calcPackagingCharges({
-    packagingCost: data.packagingCost || 0,
-    laborCost: data.laborCost || 0,
+    packagingLaborHandling: data.packagingLaborHandling || 0,
     localTransport: data.localTransport || 0,
-    portHandling: data.portHandling || 0,
-    chaCharges: data.chaCharges || 0,
-    documentation: data.documentation || 0
+    portHandling: data.portHandling || 0
   })
   const landed = calcLandedCost(procurement, totalCharges)
   const profit = calcProfitAmount(landed, data.profitMarginPercent || 0)

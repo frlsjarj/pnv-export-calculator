@@ -3,27 +3,19 @@ import { calcPackagingCharges, formatINR } from '../../engine/calculator'
 
 export default function PackagingChargesStep({ data, onChange, errors }) {
   const total = calcPackagingCharges({
-    packagingCost: data.packagingCost || 0,
-    laborCost: data.laborCost || 0,
-    localTransport: data.localTransport || 0,
-    portHandling: data.portHandling || 0,
-    chaCharges: data.chaCharges || 0,
-    documentation: data.documentation || 0
+    packagingLaborHandling: data.packagingLaborHandling || 0,
+    localTransport: data.localTransport || 0
   })
 
   const fields = [
-    { id: 'packagingCost', label: 'Packaging Cost' },
-    { id: 'laborCost', label: 'Labor & Handling Cost' },
-    { id: 'localTransport', label: 'Local Transport Cost' },
-    { id: 'portHandling', label: 'Port Handling Charges' },
-    { id: 'chaCharges', label: 'CHA Charges' },
-    { id: 'documentation', label: 'Documentation Charges' }
+    { id: 'packagingLaborHandling', label: 'Packaging, Labour & Handling' },
+    { id: 'localTransport', label: 'Local Transport Cost' }
   ]
 
   return (
     <div>
       <h3 style={{ margin: '0 0 4px', fontSize: 'var(--text-lg)', fontWeight: 600 }}>Packaging & Charges</h3>
-      <p style={{ margin: '0 0 24px', fontSize: 'var(--text-sm)', color: 'var(--soft-black-lighter)' }}>Enter all packaging, handling, and documentation charges</p>
+      <p style={{ margin: '0 0 24px', fontSize: 'var(--text-sm)', color: 'var(--soft-black-lighter)' }}>Enter packaging and local transport charges. Port Handling, CHA & Documentation is calculated automatically in Step 4.</p>
 
       <div className="form-row">
         {fields.slice(0, 2).map((field) => (
@@ -48,51 +40,6 @@ export default function PackagingChargesStep({ data, onChange, errors }) {
         ))}
       </div>
 
-      <div className="form-row">
-        {fields.slice(2, 4).map((field) => (
-          <div className="form-group" key={field.id}>
-            <label className="form-label" htmlFor={field.id}>{field.label}</label>
-            <div className="input-group">
-              <span className="input-prefix">₹</span>
-              <input
-                id={field.id}
-                type="number"
-                className={`form-input ${errors?.[field.id] ? 'form-input-error' : ''}`}
-                value={data[field.id] || ''}
-                onChange={(e) => onChange(field.id, parseFloat(e.target.value) || 0)}
-                placeholder="0.00"
-                min="0"
-                step="0.01"
-                style={{ paddingLeft: '32px' }}
-              />
-            </div>
-            {errors?.[field.id] && <span className="form-error">{errors[field.id]}</span>}
-          </div>
-        ))}
-      </div>
-
-      <div className="form-row">
-        {fields.slice(4, 6).map((field) => (
-          <div className="form-group" key={field.id}>
-            <label className="form-label" htmlFor={field.id}>{field.label}</label>
-            <div className="input-group">
-              <span className="input-prefix">₹</span>
-              <input
-                id={field.id}
-                type="number"
-                className={`form-input ${errors?.[field.id] ? 'form-input-error' : ''}`}
-                value={data[field.id] || ''}
-                onChange={(e) => onChange(field.id, parseFloat(e.target.value) || 0)}
-                placeholder="0.00"
-                min="0"
-                step="0.01"
-                style={{ paddingLeft: '32px' }}
-              />
-            </div>
-            {errors?.[field.id] && <span className="form-error">{errors[field.id]}</span>}
-          </div>
-        ))}
-      </div>
 
       {/* Total Summary */}
       <div className="summary-highlight" style={{ marginTop: 'var(--space-lg)' }}>

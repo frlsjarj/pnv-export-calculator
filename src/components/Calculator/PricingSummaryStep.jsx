@@ -117,10 +117,10 @@ export default function PricingSummaryStep({ data, results }) {
               <span className="summary-row-value positive">+{formatINR(results.benefits.drawbackAmount)}</span>
             </div>
           )}
-          {results.benefits?.gstCashback > 0 && (
+          {results.benefits?.gstRecovery > 0 && (
             <div className="summary-row">
-              <span className="summary-row-label">GST Cashback</span>
-              <span className="summary-row-value positive">+{formatINR(results.benefits.gstCashback)}</span>
+              <span className="summary-row-label">Eligible Input GST Recovery</span>
+              <span className="summary-row-value positive">+{formatINR(results.benefits.gstRecovery)}</span>
             </div>
           )}
           {results.benefits?.totalBenefits > 0 && (
@@ -162,6 +162,18 @@ export default function PricingSummaryStep({ data, results }) {
             <span className="summary-row-label">Freight Cost</span>
             <span className="summary-row-value">{formatINR(results.freightCost)}</span>
           </div>
+          {data?.freightOption && (
+            <div className="summary-row">
+              <span className="summary-row-label">Selected Freight Option</span>
+              <span className="summary-row-value">{data.freightOption.provider || 'Custom'}{data.freightOption.route ? ` · ${data.freightOption.route}` : ''}</span>
+            </div>
+          )}
+          {data?.freightOption && (
+            <div className="summary-row">
+              <span className="summary-row-label">GST-inclusive Logistics Charges</span>
+              <span className="summary-row-value">{formatINR(data.freightOption.logisticsChargesWithGST)}</span>
+            </div>
+          )}
           <div className="summary-row">
             <span className="summary-row-label">Insurance Cost</span>
             <span className="summary-row-value">{formatINR(results.insuranceCost)}</span>
@@ -184,28 +196,16 @@ export default function PricingSummaryStep({ data, results }) {
         <div className="card">
           <div className="summary-section-title">Packaging & Charges Detail</div>
           <div className="summary-row">
-            <span className="summary-row-label">Packaging Cost</span>
-            <span className="summary-row-value">{formatINR(results.packagingCharges?.packagingCost)}</span>
-          </div>
-          <div className="summary-row">
-            <span className="summary-row-label">Labor & Handling</span>
-            <span className="summary-row-value">{formatINR(results.packagingCharges?.laborCost)}</span>
+            <span className="summary-row-label">Packaging, Labour & Handling</span>
+            <span className="summary-row-value">{formatINR(results.packagingCharges?.packagingLaborHandling)}</span>
           </div>
           <div className="summary-row">
             <span className="summary-row-label">Local Transport</span>
             <span className="summary-row-value">{formatINR(results.packagingCharges?.localTransport)}</span>
           </div>
           <div className="summary-row">
-            <span className="summary-row-label">Port Handling</span>
+            <span className="summary-row-label">Port Handling, CHA & Documentation</span>
             <span className="summary-row-value">{formatINR(results.packagingCharges?.portHandling)}</span>
-          </div>
-          <div className="summary-row">
-            <span className="summary-row-label">CHA Charges</span>
-            <span className="summary-row-value">{formatINR(results.packagingCharges?.chaCharges)}</span>
-          </div>
-          <div className="summary-row">
-            <span className="summary-row-label">Documentation</span>
-            <span className="summary-row-value">{formatINR(results.packagingCharges?.documentation)}</span>
           </div>
           <div className="summary-row" style={{ borderBottom: 'none', background: 'rgba(27,67,50,0.04)', margin: '4px -16px', padding: '12px 16px', borderRadius: 'var(--radius-md)' }}>
             <span className="summary-row-label" style={{ fontWeight: 600 }}>Total</span>

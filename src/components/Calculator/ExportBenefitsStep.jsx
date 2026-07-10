@@ -1,7 +1,7 @@
 import { useApp } from '../../context/AppContext'
 import { calcBasePrice, calcWithGST, calcProcurementCost, calcPackagingCharges, calcLandedCost, calcProfitAmount, calcFOBPrice, calcExportBenefits, formatINR } from '../../engine/calculator'
 
-export default function ExportBenefitsStep({ data, onChange, errors }) {
+export default function ExportBenefitsStep({ data, onChange }) {
   const { settings } = useApp()
 
   // Compute estimated FOB for preview
@@ -9,9 +9,8 @@ export default function ExportBenefitsStep({ data, onChange, errors }) {
   const basePriceWithGST = calcWithGST(basePrice, data.gstPercent || 0)
   const procurement = calcProcurementCost(basePriceWithGST, data.quantityKg || 0)
   const totalCharges = calcPackagingCharges({
-    packagingCost: data.packagingCost || 0, laborCost: data.laborCost || 0,
-    localTransport: data.localTransport || 0, portHandling: data.portHandling || 0,
-    chaCharges: data.chaCharges || 0, documentation: data.documentation || 0
+    packagingLaborHandling: data.packagingLaborHandling || 0,
+    localTransport: data.localTransport || 0, portHandling: data.portHandling || 0
   })
   const landed = calcLandedCost(procurement, totalCharges)
   const profit = calcProfitAmount(landed, data.profitMarginPercent || 0)
@@ -21,7 +20,7 @@ export default function ExportBenefitsStep({ data, onChange, errors }) {
     fobPrice: fob,
     rodtepPercent: data.rodtepPercent || 0,
     drawbackPercent: data.drawbackPercent || 0,
-    gstCashback: data.gstCashback || 0
+    eligibleGSTCharges: data.eligibleGSTCharges || []
   })
 
   return (
@@ -71,20 +70,22 @@ export default function ExportBenefitsStep({ data, onChange, errors }) {
 
       <div className="form-row">
         <div className="form-group">
-          <label className="form-label">GST Cashback / Refund</label>
-          <div className="input-group">
-            <span className="input-prefix">₹</span>
-            <input
-              type="number"
-              className="form-input"
-              value={data.gstCashback || ''}
-              onChange={e => onChange('gstCashback', parseFloat(e.target.value) || 0)}
-              placeholder="0"
-              min="0"
-              style={{ paddingLeft: '32px' }}
-            />
-          </div>
-          <span className="form-hint">Total GST refund amount (absolute value in ₹)</span>
+          <label className="form-label">Eligible Input GST Recovery</label>
+          {(data.eligibleGSTCharges || []).map((charge, index) => (
+            <div className="form-row" key={index} style={{ marginBottom: 8 }}>
+              <input className="form-input" value={charge.label || ''} onChange={e => {
+                const next = [...(data.eligibleGSTCharges || [])]; next[index] = { ...charge, label: e.target.value }; onChange('eligibleGSTCharges', next)
+              }} placeholder="Eligible charge" />
+              <input type="number" className="form-input" value={charge.amount || ''} onChange={e => {
+                const next = [...(data.eligibleGSTCharges || [])]; next[index] = { ...charge, amount: parseFloat(e.target.value) || 0 }; onChange('eligibleGSTCharges', next)
+              }} placeholder="Amount ₹" min="0" />
+              <input type="number" className="form-input" value={charge.gstPercent || ''} onChange={e => {
+                const next = [...(data.eligibleGSTCharges || [])]; next[index] = { ...charge, gstPercent: parseFloat(e.target.value) || 0 }; onChange('eligibleGSTCharges', next)
+              }} placeholder="GST %" min="0" />
+            </div>
+          ))}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onChange('eligibleGSTCharges', [...(data.eligibleGSTCharges || []), { label: '', amount: 0, gstPercent: data.gstPercent || 0 }])}>Add eligible GST charge</button>
+          <span className="form-hint">Recovery is calculated from each eligible charge and its GST rate.</span>
         </div>
       </div>
 
@@ -100,8 +101,8 @@ export default function ExportBenefitsStep({ data, onChange, errors }) {
             <span className="calc-live-value" style={{ color: 'var(--success)' }}>+{formatINR(benefits.drawbackAmount)}</span>
           </div>
           <div className="calc-live-row">
-            <span className="calc-live-label">GST Cashback</span>
-            <span className="calc-live-value" style={{ color: 'var(--success)' }}>+{formatINR(benefits.gstCashback)}</span>
+            <span className="calc-live-label">Eligible Input GST Recovery</span>
+            <span className="calc-live-value" style={{ color: 'var(--success)' }}>+{formatINR(benefits.gstRecovery)}</span>
           </div>
           <div className="calc-live-row" style={{ borderBottom: 'none', paddingTop: '12px', borderTop: '2px solid var(--warm-ivory-dark)', marginTop: '4px' }}>
             <span className="calc-live-label" style={{ fontWeight: 600 }}>Total Benefits</span>

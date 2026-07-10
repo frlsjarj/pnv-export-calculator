@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Calculator, Ship, History, Settings, ChevronLeft, ChevronRight, PlusCircle } from 'lucide-react'
+import { LayoutDashboard, Plane, Ship, History, Settings, ChevronLeft, ChevronRight, PlusCircle } from 'lucide-react'
 
 export default function Sidebar({ collapsed, onToggle }) {
   return (
@@ -19,11 +19,14 @@ export default function Sidebar({ collapsed, onToggle }) {
           <PlusCircle size={20} />
           <span>New Quote</span>
         </NavLink>
-        <NavLink to="/freight" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-          <Ship size={20} />
-          <span>Freight Compare</span>
+        <NavLink to="/freight/air" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+          <Plane size={20} />
+          <span>Air Freight</span>
         </NavLink>
-
+        <NavLink to="/freight/sea" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+          <Ship size={20} />
+          <span>Sea Freight</span>
+        </NavLink>
         <span className="sidebar-section-title">MANAGE</span>
         <NavLink to="/history" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
           <History size={20} />

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PlusCircle, FileText, TrendingUp, Clock, ArrowRight } from 'lucide-react'
+import { PlusCircle, FileText, Clock, ArrowRight } from 'lucide-react'
 import Layout from '../components/Layout/Layout'
 import { useApp } from '../context/AppContext'
 import { formatINR, formatUSD } from '../engine/calculator'
@@ -122,17 +122,6 @@ export default function DashboardPage() {
 
       {/* Quick Links */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 'var(--space-md)' }}>
-        <div className="card card-hover" style={{ cursor: 'pointer' }} onClick={() => navigate('/freight')}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ width: 40, height: 40, borderRadius: 'var(--radius-md)', background: 'rgba(201,168,76,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <TrendingUp size={20} color="var(--muted-gold-dark)" />
-            </div>
-            <div>
-              <div style={{ fontWeight: 600 }}>Freight Comparison</div>
-              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--soft-black-lighter)' }}>Compare shipping options</div>
-            </div>
-          </div>
-        </div>
         <div className="card card-hover" style={{ cursor: 'pointer' }} onClick={() => navigate('/settings')}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ width: 40, height: 40, borderRadius: 'var(--radius-md)', background: 'rgba(27,67,50,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

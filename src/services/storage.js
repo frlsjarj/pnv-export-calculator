@@ -95,6 +95,7 @@ export const getDefaultSettings = () => ({
   defaultCreditDays: 0,
   defaultRodtepPercent: 0.5,
   defaultDrawbackPercent: 0,
+  defaultFreightGSTPercent: 18,
   companyName: 'PureNest Ventures',
   companyAddress: '',
   companyContact: '',
@@ -119,6 +120,7 @@ export const saveSettings = (settings) => {
 const TEMPLATES_KEY = 'pnv-templates'
 
 export const getDefaultTemplates = () => ({
+  airFreightRates: [],
   products: [
     { id: '1', name: 'Turmeric Powder', defaultGrade: 'Premium', defaultOrigin: 'India' },
     { id: '2', name: 'Black Pepper', defaultGrade: 'FAQ', defaultOrigin: 'India' },

@@ -28,11 +28,13 @@ const getInitialData = (settings, exchangeRate) => ({
   pricePerKg: '', bufferPerKg: '', gstPercent: settings?.defaultGSTPercent || 5,
   exchangeRate: exchangeRate?.rate || settings?.defaultExchangeRate || 83,
   profitMarginPercent: settings?.defaultMarginPercent || 15,
-  packagingCost: 0, laborCost: 0, localTransport: 0, portHandling: 0, chaCharges: 0, documentation: 0,
+  packagingLaborHandling: 0, localTransport: 0, portHandling: 0,
   freightCost: 0, insuranceCost: 0, route: '', destination: '', portOfDispatch: '',
+  freightMode: 'air', freightItemId: '', freightOption: null,
   creditDays: settings?.defaultCreditDays || 0, annualInterestRate: settings?.defaultInterestRate || 12,
   paymentTerms: '', deliveryTerms: '',
-  rodtepPercent: settings?.defaultRodtepPercent || 0.5, drawbackPercent: settings?.defaultDrawbackPercent || 0, gstCashback: 0
+  rodtepPercent: settings?.defaultRodtepPercent || 0.5, drawbackPercent: settings?.defaultDrawbackPercent || 0,
+  eligibleGSTCharges: []
 })
 
 export default function CalculatorPage() {
@@ -68,6 +70,8 @@ export default function CalculatorPage() {
     }
     return generateFullPricing(numericData)
   }, [formData])
+  const step3Total = (results.packagingCharges?.packagingLaborHandling || 0) + (results.packagingCharges?.localTransport || 0)
+  const step4Total = (results.packagingCharges?.portHandling || 0) + (results.freightCost || 0) + (results.insuranceCost || 0)
 
   const validateStep = (step) => {
     const newErrors = {}
@@ -77,6 +81,8 @@ export default function CalculatorPage() {
     } else if (step === 1) {
       if (!formData.pricePerKg || Number(formData.pricePerKg) <= 0) newErrors.pricePerKg = 'Required'
       if (!formData.exchangeRate || Number(formData.exchangeRate) <= 0) newErrors.exchangeRate = 'Required'
+    } else if (step === 3 && formData.freightOption?.transportMode !== 'sea' && (!formData.grossWeightKg || Number(formData.grossWeightKg) <= 0)) {
+      newErrors.grossWeightKg = 'Gross weight is required for a selected freight option'
     }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -189,41 +195,49 @@ export default function CalculatorPage() {
             </div>
             <div style={{ height: 1, background: 'var(--warm-ivory-dark)', margin: '12px 0' }} />
             <div className="calc-live-row">
-              <span className="calc-live-label">Procurement</span>
+              <span className="calc-live-label" title="GST-inclusive base price (base price + buffer) × quantity" style={{ cursor: 'help' }}>Procurement</span>
               <span className="calc-live-value">{formatINR(results.procurementCost)}</span>
             </div>
             <div className="calc-live-row">
-              <span className="calc-live-label">Charges</span>
-              <span className="calc-live-value">{formatINR(results.packagingCharges?.total)}</span>
+              <span className="calc-live-label" title="Packaging, labour & handling + local transport" style={{ cursor: 'help' }}>Packaging & Transport</span>
+              <span className="calc-live-value">{formatINR(step3Total)}</span>
             </div>
             <div className="calc-live-row">
-              <span className="calc-live-label">Landed Cost</span>
+              <span className="calc-live-label" title="Freight + insurance + auto-calculated port charges" style={{ cursor: 'help' }}>Freight</span>
+              <span className="calc-live-value">{formatINR(step4Total)}</span>
+            </div>
+            <div className="calc-live-row">
+              <span className="calc-live-label" title="Procurement + packaging, transport and port charges" style={{ cursor: 'help' }}>Landed Cost</span>
               <span className="calc-live-value">{formatINR(results.landedCost)}</span>
+            </div>
+            <div className="calc-live-row">
+              <span className="calc-live-label" title="Landed cost × profit margin percentage" style={{ cursor: 'help' }}>Gross Profit</span>
+              <span className="calc-live-value" style={{ color: 'var(--success)' }}>{formatINR(results.profitAmount)}</span>
             </div>
             <div style={{ height: 1, background: 'var(--warm-ivory-dark)', margin: '12px 0' }} />
             <div className="calc-live-row">
-              <span className="calc-live-label">FOB</span>
+              <span className="calc-live-label" title="Landed cost + gross profit, converted to USD" style={{ cursor: 'help' }}>FOB</span>
               <span className="calc-live-value highlight">{formatUSD(results.fobUSD)}</span>
             </div>
             <div className="calc-live-row">
-              <span className="calc-live-label">FOB/Kg</span>
+              <span className="calc-live-label" title="FOB ÷ quantity, converted to USD" style={{ cursor: 'help' }}>FOB/Kg</span>
               <span className="calc-live-value">{formatUSD(results.fobPerKgUSD)}</span>
             </div>
             <div className="calc-live-row">
-              <span className="calc-live-label">CIF</span>
+              <span className="calc-live-label" title="FOB + freight + insurance, converted to USD" style={{ cursor: 'help' }}>CIF</span>
               <span className="calc-live-value highlight">{formatUSD(results.cifUSD)}</span>
             </div>
             <div className="calc-live-row">
-              <span className="calc-live-label">CIF/Kg</span>
+              <span className="calc-live-label" title="CIF ÷ quantity, converted to USD" style={{ cursor: 'help' }}>CIF/Kg</span>
               <span className="calc-live-value">{formatUSD(results.cifPerKgUSD)}</span>
             </div>
             <div style={{ height: 1, background: 'var(--warm-ivory-dark)', margin: '12px 0' }} />
             <div className="calc-live-row">
-              <span className="calc-live-label">Net Profit</span>
+              <span className="calc-live-label" title="Gross profit − interest cost + export benefits" style={{ cursor: 'help' }}>Net Profit</span>
               <span className="calc-live-value" style={{ color: 'var(--success)' }}>{formatINR(results.netProfit)}</span>
             </div>
             <div className="calc-live-row" style={{ borderBottom: 'none' }}>
-              <span className="calc-live-label">Net Margin</span>
+              <span className="calc-live-label" title="Net profit ÷ CIF × 100" style={{ cursor: 'help' }}>Net Margin</span>
               <span className="calc-live-value" style={{ color: results.netMarginPercent >= 10 ? 'var(--success)' : 'var(--warning)' }}>
                 {results.netMarginPercent}%
               </span>

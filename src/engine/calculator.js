@@ -45,8 +45,8 @@ export const calcGSTAmount = (amount, gstPercent) => round((amount || 0) * (gstP
 export const calcProcurementCost = (basePriceWithGST, quantityKg) => round((basePriceWithGST || 0) * (quantityKg || 0))
 
 // Step 5: Total packaging and local charges
-export const calcPackagingCharges = ({ packagingCost = 0, laborCost = 0, localTransport = 0, portHandling = 0, chaCharges = 0, documentation = 0 } = {}) => {
-  return round(packagingCost + laborCost + localTransport + portHandling + chaCharges + documentation)
+export const calcPackagingCharges = ({ packagingLaborHandling = 0, localTransport = 0, portHandling = 0 } = {}) => {
+  return round(packagingLaborHandling + localTransport + portHandling)
 }
 
 // Step 6: Landed cost before profit
@@ -76,11 +76,18 @@ export const calcInterestCost = (amount, annualInterestRate, creditDays) => {
 export const calcProfitAfterInterest = (profitAmount, interestCost) => round((profitAmount || 0) - (interestCost || 0))
 
 // Step 14: Export benefits
-export const calcExportBenefits = ({ fobPrice = 0, rodtepPercent = 0, drawbackPercent = 0, gstCashback = 0 } = {}) => {
+export const calcEligibleGSTRecovery = (eligibleCharges = []) => {
+  return round(eligibleCharges.reduce((total, charge) => (
+    total + (Number(charge?.amount) || 0) * (Number(charge?.gstPercent) || 0) / 100
+  ), 0))
+}
+
+export const calcExportBenefits = ({ fobPrice = 0, rodtepPercent = 0, drawbackPercent = 0, eligibleGSTCharges = [] } = {}) => {
   const rodtepAmount = round(fobPrice * rodtepPercent / 100)
   const drawbackAmount = round(fobPrice * drawbackPercent / 100)
-  const totalBenefits = round(rodtepAmount + drawbackAmount + gstCashback)
-  return { rodtepAmount, drawbackAmount, gstCashback, totalBenefits }
+  const gstRecovery = calcEligibleGSTRecovery(eligibleGSTCharges)
+  const totalBenefits = round(rodtepAmount + drawbackAmount + gstRecovery)
+  return { rodtepAmount, drawbackAmount, gstRecovery, totalBenefits }
 }
 
 // Step 15: Net profit
@@ -94,22 +101,41 @@ export const generateFullPricing = (inputs) => {
   const {
     pricePerKg = 0, bufferPerKg = 0, gstPercent = 0, quantityKg = 0, grossWeightKg = 0,
     exchangeRate = 83, profitMarginPercent = 0,
-    packagingCost = 0, laborCost = 0, localTransport = 0,
-    portHandling = 0, chaCharges = 0, documentation = 0,
-    freightCost = 0, insuranceCost = 0,
+    packagingLaborHandling = 0, localTransport = 0,
+    portHandling = 0,
+    freightCost = 0, insuranceCost = 0, freightOption = null,
     creditDays = 0, annualInterestRate = 0,
-    rodtepPercent = 0, drawbackPercent = 0, gstCashback = 0
+    rodtepPercent = 0, drawbackPercent = 0, eligibleGSTCharges = []
   } = inputs || {}
 
   const basePrice = calcBasePrice(pricePerKg, bufferPerKg)
   const gstAmount = calcGSTAmount(basePrice, gstPercent)
   const basePriceWithGST = calcWithGST(basePrice, gstPercent)
   const procurementCost = calcProcurementCost(basePriceWithGST, quantityKg)
-  const totalPackagingCharges = calcPackagingCharges({ packagingCost, laborCost, localTransport, portHandling, chaCharges, documentation })
+  const selectedGrossWeight = Number(grossWeightKg || freightOption?.grossWeightKg) || 0
+  const transportMode = freightOption?.transportMode || 'air'
+  const selectedFreightRate = Number(freightOption?.freightRate) || 0
+  const selectedFixedFreightCharges = Number(freightOption?.fixedFreightCharges) || 0
+  const selectedOtherChargesPerKg = ['tspChargePerKg', 'unloadingChargePerKg']
+    .reduce((total, key) => total + (Number(freightOption?.[key]) || 0), 0)
+  const selectedFixedShippingCharges = ['awbFee', 'pcaFee', 'amsFee', 'plantQuarantineFee', 'healthCertificateFee', 'handlingCharges', 'sampleTestingFee']
+    .reduce((total, key) => total + (Number(freightOption?.[key]) || 0), 0)
+  const selectedFreightGST = Number(freightOption?.gstOnFreightPercent) || 0
+  const selectedFreightCost = freightOption
+    ? transportMode === 'sea'
+      ? round((Number(freightOption?.seaFreightCost) || 0) * (1 + selectedFreightGST / 100))
+      : round((selectedGrossWeight * selectedFreightRate + selectedFixedFreightCharges) * (1 + selectedFreightGST / 100))
+    : freightCost
+  const selectedLogisticsCost = freightOption
+    ? transportMode === 'sea'
+      ? round((Number(freightOption?.seaLogisticsCharges) || 0) * (1 + selectedFreightGST / 100))
+      : round((selectedGrossWeight * selectedOtherChargesPerKg + selectedFixedShippingCharges) * (1 + selectedFreightGST / 100))
+    : portHandling
+  const totalPackagingCharges = calcPackagingCharges({ packagingLaborHandling, localTransport, portHandling: selectedLogisticsCost })
   const landedCost = calcLandedCost(procurementCost, totalPackagingCharges)
   const profitAmount = calcProfitAmount(landedCost, profitMarginPercent)
   const fobPrice = calcFOBPrice(landedCost, profitAmount)
-  const cifPrice = calcCIFPrice(fobPrice, freightCost, insuranceCost)
+  const cifPrice = calcCIFPrice(fobPrice, selectedFreightCost, insuranceCost)
   const fobPerKg = calcPerKg(fobPrice, quantityKg)
   const cifPerKg = calcPerKg(cifPrice, quantityKg)
   const fobUSD = convertToUSD(fobPrice, exchangeRate)
@@ -118,18 +144,18 @@ export const generateFullPricing = (inputs) => {
   const cifPerKgUSD = convertToUSD(cifPerKg, exchangeRate)
   const interestCost = calcInterestCost(cifPrice, annualInterestRate, creditDays)
   const profitAfterInterest = calcProfitAfterInterest(profitAmount, interestCost)
-  const benefits = calcExportBenefits({ fobPrice, rodtepPercent, drawbackPercent, gstCashback })
+  const benefits = calcExportBenefits({ fobPrice, rodtepPercent, drawbackPercent, eligibleGSTCharges })
   const netProfit = calcNetProfit(profitAfterInterest, benefits.totalBenefits)
   const netMarginPercent = calcNetMarginPercent(netProfit, cifPrice)
 
   return {
     inputs: { ...inputs },
     basePrice, gstAmount, basePriceWithGST, procurementCost,
-    packagingCharges: { packagingCost, laborCost, localTransport, portHandling, chaCharges, documentation, total: totalPackagingCharges },
+    packagingCharges: { packagingLaborHandling, localTransport, portHandling: selectedLogisticsCost, total: totalPackagingCharges },
     landedCost, profitAmount, profitMarginPercent,
     fobPrice, cifPrice, fobPerKg, cifPerKg,
     fobUSD, cifUSD, fobPerKgUSD, cifPerKgUSD,
-    freightCost, insuranceCost,
+    freightCost: selectedFreightCost, insuranceCost,
     interestCost, profitAfterInterest,
     benefits, netProfit, netMarginPercent, exchangeRate
   }

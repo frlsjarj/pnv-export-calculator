@@ -1,15 +1,32 @@
-import { round } from './calculator'
+import { round } from './calculator.js'
 
 export const calcFreightOptionCost = (option) => {
-  const qty = option.quantityKg || 0
-  const freightCost = round(qty * (option.freightRate || 0))
-  const totalOtherCharges = round((option.tspCharges || 0) + (option.unloadingCharges || 0) + (option.otherCharges || 0) + (option.cgCharges || 0))
+  const transportMode = option.transportMode || 'air'
+  const qty = option.grossWeightKg || option.quantityKg || 0
+  const gstRate = Number(option.gstOnFreightPercent) || 0
+  if (transportMode === 'sea') {
+    const freightCost = round(option.seaFreightCost || 0)
+    const totalOtherCharges = round(option.seaLogisticsCharges || 0)
+    const subtotal = round(freightCost + totalOtherCharges)
+    const gstOnFreight = round(subtotal * gstRate / 100)
+    const totalWithGST = round(subtotal + gstOnFreight)
+    return { ...option, transportMode, quantityKg: qty, freightCost, totalOtherCharges, subtotal, gstOnFreight, totalWithGST, costPerKg: qty > 0 ? round(totalWithGST / qty) : 0, otherChargesPerKg: qty > 0 ? round(totalOtherCharges / qty) : 0, freightWithGST: round(freightCost * (1 + gstRate / 100)), logisticsChargesWithGST: round(totalOtherCharges * (1 + gstRate / 100)) }
+  }
+  const variableFreightCost = round(qty * (option.freightRate || 0))
+  const fixedFreightCharges = round(option.fixedFreightCharges || 0)
+  const freightCost = round(variableFreightCost + fixedFreightCharges)
+  const otherChargesPerKg = round((option.tspChargePerKg || 0) + (option.unloadingChargePerKg || 0))
+  const variableLogisticsCharges = round(qty * otherChargesPerKg)
+  const fixedShippingCharges = round(['awbFee', 'pcaFee', 'amsFee', 'plantQuarantineFee', 'healthCertificateFee', 'handlingCharges', 'sampleTestingFee']
+    .reduce((total, key) => total + (Number(option[key]) || 0), 0))
+  const totalOtherCharges = round(variableLogisticsCharges + fixedShippingCharges)
   const subtotal = round(freightCost + totalOtherCharges)
   const gstOnFreight = round(subtotal * (option.gstOnFreightPercent || 0) / 100)
   const totalWithGST = round(subtotal + gstOnFreight)
   const costPerKg = qty > 0 ? round(totalWithGST / qty) : 0
-  const otherChargesPerKg = qty > 0 ? round(totalOtherCharges / qty) : 0
-  return { ...option, freightCost, totalOtherCharges, subtotal, gstOnFreight, totalWithGST, costPerKg, otherChargesPerKg }
+  const freightWithGST = round(freightCost * (1 + gstRate / 100))
+  const logisticsChargesWithGST = round(totalOtherCharges * (1 + gstRate / 100))
+  return { ...option, transportMode, quantityKg: qty, variableFreightCost, fixedFreightCharges, freightCost, otherChargesPerKg, variableLogisticsCharges, fixedShippingCharges, totalOtherCharges, subtotal, gstOnFreight, totalWithGST, costPerKg, freightWithGST, logisticsChargesWithGST }
 }
 
 export const compareFreightOptions = (options) => {

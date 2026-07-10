@@ -107,7 +107,7 @@ export default function SettingsPage() {
               <div className="summary-section-title">Default Calculation Values</div>
               <div className="form-row">
                 <div className="form-group">
-                  <label className="form-label">Default GST (%)</label>
+                  <label className="form-label">Default Procurement GST (%)</label>
                   <input type="number" className="form-input" value={localSettings.defaultGSTPercent} onChange={e => updateField('defaultGSTPercent', parseFloat(e.target.value) || 0)} min="0" step="0.5" />
                 </div>
                 <div className="form-group">
@@ -139,6 +139,10 @@ export default function SettingsPage() {
                 <div className="form-group">
                   <label className="form-label">Default Drawback (%)</label>
                   <input type="number" className="form-input" value={localSettings.defaultDrawbackPercent} onChange={e => updateField('defaultDrawbackPercent', parseFloat(e.target.value) || 0)} min="0" step="0.1" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Freight GST (%)</label>
+                  <input type="number" className="form-input" value={localSettings.defaultFreightGSTPercent} onChange={e => updateField('defaultFreightGSTPercent', parseFloat(e.target.value) || 0)} min="0" step="0.5" />
                 </div>
               </div>
             </>

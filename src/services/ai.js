@@ -471,12 +471,9 @@ export const explainCalculation = (results) => {
     lines.push('4️⃣  PACKAGING & LOCAL CHARGES')
     const pkg = results.packagingCharges || {}
     const chargeItems = [
-      { label: 'Packaging', value: pkg.packagingCost },
-      { label: 'Labor', value: pkg.laborCost },
+      { label: 'Packaging, Labour & Handling', value: pkg.packagingLaborHandling },
       { label: 'Local Transport', value: pkg.localTransport },
-      { label: 'Port Handling', value: pkg.portHandling },
-      { label: 'CHA Charges', value: pkg.chaCharges },
-      { label: 'Documentation', value: pkg.documentation }
+      { label: 'Port Handling, CHA & Documentation', value: pkg.portHandling }
     ].filter(item => item.value && item.value > 0)
 
     chargeItems.forEach(item => {
