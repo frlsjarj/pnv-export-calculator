@@ -1,17 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <defs>
-    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2D6A4F"/>
-      <stop offset="100%" stop-color="#1B4332"/>
-    </linearGradient>
-  </defs>
-  <!-- Leaf shape -->
-  <path d="M16 2C16 2 6 8 6 18C6 24.627 10.373 28 16 30C21.627 28 26 24.627 26 18C26 8 16 2 16 2Z" fill="url(#leafGrad)"/>
-  <!-- Leaf vein -->
-  <path d="M16 8V24" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" stroke-linecap="round"/>
-  <path d="M16 13L12 16" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-linecap="round"/>
-  <path d="M16 17L20 14" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-linecap="round"/>
-  <path d="M16 20L11 18" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-linecap="round"/>
-  <!-- Gold diamond accent -->
-  <path d="M16 6L18.5 9.5L16 13L13.5 9.5Z" fill="#C9A84C" opacity="0.9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 307 307" role="img" aria-label="PNV">
+  <rect width="307" height="307" fill="#317544"/>
+  <path
+    d="M78 307c0-20-1-37-5-54-19-46-19-87-2-123 17-37 48-65 88-80 29-11 58-14 84-12-1 69-13 119-40 151-23 27-55 46-98 61-13 5-21 11-25 19"
+    fill="none"
+    stroke="#fff"
+    stroke-width="15"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M80 261c15-55 49-105 99-151"
+    fill="none"
+    stroke="#fff"
+    stroke-width="15"
+    stroke-linecap="round"
+  />
+  <text
+    x="177"
+    y="284"
+    fill="#fff"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="53"
+    font-weight="400"
+    letter-spacing="-1"
+  >PNV</text>
 </svg>
