@@ -5,11 +5,8 @@ export default function Sidebar({ collapsed, onToggle }) {
   return (
     <div className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
       <div className="sidebar-logo">
-        <div className="sidebar-logo-icon">PV</div>
-        <div className="sidebar-logo-text">
-          <h1>PNV</h1>
-          <p>Export Calculator</p>
-        </div>
+        <img className="sidebar-logo-image sidebar-logo-image-horizontal" src="/logo_horizontal_monogram.svg" alt="PNV Export Calculator" />
+        <img className="sidebar-logo-image sidebar-logo-image-square" src="/logo_square_monogram.svg" alt="PNV" />
       </div>
 
       <nav className="sidebar-nav">
