@@ -1376,3 +1376,32 @@ body {
   background: rgba(27, 67, 50, 0.2);
   color: var(--soft-black);
 }
+/* Authentication and public read-only surfaces */
+.auth-shell,
+.auth-setup-error,
+.public-quote {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: var(--warm-ivory, #faf3e0);
+}
+
+.auth-shell > div,
+.auth-setup-error,
+.public-quote > .card {
+  width: min(100%, 920px);
+}
+
+.public-quote .summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.public-quote .summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

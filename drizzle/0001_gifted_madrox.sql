@@ -1,0 +1,8 @@
+ALTER TABLE "ai_generation_events" ADD CONSTRAINT "ai_events_latency_nonnegative" CHECK ("ai_generation_events"."latency_ms" >= 0);--> statement-breakpoint
+ALTER TABLE "freight_rates" ADD CONSTRAINT "freight_rates_gst_valid" CHECK ("freight_rates"."gst_percent" between 0 and 100);--> statement-breakpoint
+ALTER TABLE "organization_settings" ADD CONSTRAINT "organization_settings_exchange_rate_positive" CHECK ("organization_settings"."default_exchange_rate" > 0);--> statement-breakpoint
+ALTER TABLE "organization_settings" ADD CONSTRAINT "organization_settings_percentages_valid" CHECK ("organization_settings"."default_procurement_gst_percent" between 0 and 100 and "organization_settings"."default_margin_percent" between 0 and 100 and "organization_settings"."default_interest_rate" between 0 and 100 and "organization_settings"."default_rodtep_percent" between 0 and 100 and "organization_settings"."default_drawback_percent" between 0 and 100 and "organization_settings"."default_freight_gst_percent" between 0 and 100);--> statement-breakpoint
+ALTER TABLE "proposals" ADD CONSTRAINT "proposals_tone_valid" CHECK ("proposals"."tone" in ('formal','premium','whatsapp','email'));--> statement-breakpoint
+ALTER TABLE "quotes" ADD CONSTRAINT "quotes_summary_amounts_nonnegative" CHECK ("quotes"."fob_price" >= 0 and "quotes"."cif_price" >= 0);--> statement-breakpoint
+ALTER TABLE "reference_items" ADD CONSTRAINT "reference_items_type_valid" CHECK ("reference_items"."type" in ('product','grade','route','port','packaging','payment_term','delivery_term'));--> statement-breakpoint
+ALTER TABLE "share_links" ADD CONSTRAINT "share_links_expiry_after_creation" CHECK ("share_links"."expires_at" > "share_links"."created_at");

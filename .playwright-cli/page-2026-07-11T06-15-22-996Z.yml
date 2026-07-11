@@ -1,0 +1,13 @@
+- generic [ref=f2e3]:
+  - generic [ref=f2e4]: "[plugin:vite:import-analysis] Failed to parse source for import analysis because the content contains invalid JS syntax. You may need to install appropriate plugins to handle the .html file format, or if it's an asset, add \"**/*.html\" to `assetsInclude` in your configuration."
+  - generic [ref=f2e5]: /Users/rafienleo/RAFIENLEO/PNV/Projects/pnv-export-calculator/index.html:6:46
+  - generic [ref=f2e6]: 4 | <meta charset="UTF-8" /> 5 | <meta name="viewport" content="width=device-width, initial-scale=1.0" /> 6 | <title>PNV Export Pricing Calculator</title> | ^ 7 | <meta name="description" content="Export pricing calculator for PureNest Ventures - Calculate FOB, CIF pricing and ... 8 | <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  - generic [ref=f2e7]: at TransformPluginContext._formatLog (file:///Users/rafienleo/RAFIENLEO/PNV/Projects/pnv-export-calculator/node_modules/vite/dist/node/chunks/node.js:30366:39) at TransformPluginContext.error (file:///Users/rafienleo/RAFIENLEO/PNV/Projects/pnv-export-calculator/node_modules/vite/dist/node/chunks/node.js:30363:14) at TransformPluginContext.transform (file:///Users/rafienleo/RAFIENLEO/PNV/Projects/pnv-export-calculator/node_modules/vite/dist/node/chunks/node.js:27357:10) at async EnvironmentPluginContainer.transform (file:///Users/rafienleo/RAFIENLEO/PNV/Projects/pnv-export-calculator/node_modules/vite/dist/node/chunks/node.js:30151:14) at async loadAndTransform (file:///Users/rafienleo/RAFIENLEO/PNV/Projects/pnv-export-calculator/node_modules/vite/dist/node/chunks/node.js:20098:26)
+  - generic [ref=f2e8]:
+    - text: Click outside, press Esc key, or fix the code to dismiss.You can also disable this overlay by setting
+    - code [ref=f2e9]: server.hmr.overlay
+    - text: to
+    - code [ref=f2e10]: "false"
+    - text: in
+    - code [ref=f2e11]: vite.config.ts
+    - text: .
