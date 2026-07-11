@@ -1,6 +1,6 @@
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
-import { HttpError } from './http'
+import { HttpError } from './http.js'
 
 const limiters = new Map<string, Ratelimit>()
 const getLimiter = (name: string, requests: number) => {

@@ -5,19 +5,19 @@ import { z } from 'zod'
 import {
   freightRateSchema, freightRateUpdateSchema, proposalSchema, quoteCreateSchema, quoteUpdateSchema,
   referenceItemSchema, settingsSchema, shareLinkSchema, type QuoteInputs
-} from '../src/contracts'
-import { CALCULATION_VERSION, generateFullPricing } from '../src/engine/calculator'
-import { recordAudit as writeAudit } from './audit'
-import { requireAdmin, requireAuth, type AuthContext } from './auth'
-import { getDb, getSql } from './db'
+} from '../src/contracts.js'
+import { CALCULATION_VERSION, generateFullPricing } from '../src/engine/calculator.js'
+import { recordAudit as writeAudit } from './audit.js'
+import { requireAdmin, requireAuth, type AuthContext } from './auth.js'
+import { getDb, getSql } from './db/index.js'
 import {
   freightRates, organizationSettings, proposals, quotes, referenceItems, shareLinks
-} from './db/schema'
-import { dataResponse, enforceSameOrigin, errorResponse, HttpError, readJson, requestId } from './http'
-import { renderQuotePdf } from './pdf'
-import { buildProposal } from './proposals'
-import { clientIp, enforceAiRateLimit, enforceRateLimit } from './rate-limit'
-import { serializeFreightRate, serializeQuote, serializeSettings } from './serializers'
+} from './db/schema.js'
+import { dataResponse, enforceSameOrigin, errorResponse, HttpError, readJson, requestId } from './http.js'
+import { renderQuotePdf } from './pdf.js'
+import { buildProposal } from './proposals.js'
+import { clientIp, enforceAiRateLimit, enforceRateLimit } from './rate-limit.js'
+import { serializeFreightRate, serializeQuote, serializeSettings } from './serializers.js'
 
 const uuid = z.string().uuid()
 if (process.env.SENTRY_DSN) Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.VERCEL_ENV || process.env.NODE_ENV, sendDefaultPii: false })

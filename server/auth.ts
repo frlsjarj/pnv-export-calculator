@@ -1,8 +1,8 @@
 import { verifyToken } from '@clerk/backend'
 import { eq } from 'drizzle-orm'
-import { getDb } from './db'
-import { organizationSettings, organizations } from './db/schema'
-import { HttpError } from './http'
+import { getDb } from './db/index.js'
+import { organizationSettings, organizations } from './db/schema.js'
+import { HttpError } from './http.js'
 
 export interface AuthContext {
   userId: string

@@ -1,5 +1,5 @@
 import type { InferSelectModel } from 'drizzle-orm'
-import type { freightRates, organizationSettings, quotes } from './db/schema'
+import type { freightRates, organizationSettings, quotes } from './db/schema.js'
 
 const number = (value: string | number | null) => value === null ? null : Number(value)
 

@@ -1,4 +1,4 @@
-import { handleApi } from '../server/router'
+import { handleApi } from '../server/router.js'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { randomUUID } from 'node:crypto'
 
